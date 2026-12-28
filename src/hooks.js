@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+
+// The animations switch in the nav, for slideshows deep in the page.
+export const MotionContext = createContext(true);
 
 // Returns the id of the section currently under a line `ratio` of the way
 // down the viewport. Falls back to the last id when scrolled to the bottom,
@@ -63,7 +66,8 @@ export function useReveal() {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.08 }
+      // By distance into the window: a share of a very tall section may never fit a phone.
+      { rootMargin: "0px 0px -80px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -128,7 +132,8 @@ export function useCarousel(count, interval = 5000) {
     return () => observer.disconnect();
   }, []);
 
-  const running = count > 1 && visible && !held && !REDUCED_MOTION;
+  const motion = useContext(MotionContext);
+  const running = count > 1 && visible && !held && motion;
 
   useEffect(() => {
     if (!running) return;

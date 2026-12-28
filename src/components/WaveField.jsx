@@ -10,6 +10,7 @@ import { mixHex, rgba } from "./color";
 const HOLD = 14000;
 const FADE = 5000;
 const STEP = 10; // px between sampled points along each line
+const FRAME = 1000 / 30; // the drift is slow, so 30 frames a second looks the same at half the work
 
 const smooth = (t) => t * t * (3 - 2 * t);
 
@@ -34,7 +35,7 @@ export default function WaveField({ palettes, additive = false, onGround }) {
     let lastGround = "";
 
     const layout = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       W = window.innerWidth;
       H = window.innerHeight;
       canvas.width = Math.round(W * dpr);
@@ -116,9 +117,10 @@ export default function WaveField({ palettes, additive = false, onGround }) {
     };
 
     const loop = (now) => {
+      frame = requestAnimationFrame(loop);
+      if (last && now - last < FRAME - 4) return;
       draw(last ? Math.min(now - last, 64) : 0);
       last = now;
-      frame = requestAnimationFrame(loop);
     };
     const onResize = () => {
       layout();

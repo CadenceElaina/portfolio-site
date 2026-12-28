@@ -21,6 +21,7 @@ import {
   useBodyBackground,
   usePersistentState,
   REDUCED_MOTION,
+  MotionContext,
   pad,
 } from "./hooks";
 import Carousel from "./components/Carousel";
@@ -100,13 +101,14 @@ function Nav({ theme, setTheme, motion, setMotion }) {
         </nav>
         <div className="lg-tools">
           <button
-            className="lg-tool"
+            className="lg-tool lg-motion"
             onClick={() => setMotion(!motion)}
-            aria-label={motion ? "Turn off animations" : "Turn on animations"}
+            aria-label="Animations"
             aria-pressed={motion}
             title={motion ? "Turn off animations" : "Turn on animations"}
           >
             <Icon d={motion ? ICONS.pause : ICONS.play} />
+            <span>Animations {motion ? "on" : "off"}</span>
           </button>
           <button
             className="lg-tool"
@@ -399,60 +401,98 @@ function CaseList({ group, anchors }) {
   );
 }
 
-// Deployed and developing work as two tabs. Opens on deployed and moves over once,
-// after FLIP ms with the tabs fully on screen. Scrolling down to read stops the
-// clock; picking a tab ends it for good.
-const FLIP = 8000;
+// Deployed and developing work as two tabs, opening on deployed. With auto-switch
+// on, they trade places every DWELL ms, but only while the tabs are fully on
+// screen and nobody is pointing at or focused in the projects, so it never moves
+// what someone is reading.
+const DWELL = 10000;
+const FADE_OUT = 400;
 
 function Projects({ motion }) {
   const [view, setView] = useState("shipped");
-  const [auto, setAuto] = useState(true);
+  const [leaving, setLeaving] = useState(false);
+  const [wanted, setWanted] = usePersistentState("lg-auto-switch", true);
+  const [picked, setPicked] = useState(false); // choosing a tab stops it for this visit
   const [seen, setSeen] = useState(false);
   const [held, setHeld] = useState(false);
   const tabs = useRef(null);
+  const fade = useRef(0);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([e]) => setSeen(e.intersectionRatio >= 0.99), { threshold: [0, 0.99] });
     observer.observe(tabs.current);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      clearTimeout(fade.current);
+    };
   }, []);
 
-  const running = motion && auto && seen && !held;
+  const show = (next) => {
+    clearTimeout(fade.current);
+    if (next === view || !motion) {
+      setLeaving(false);
+      setView(next);
+      return;
+    }
+    setLeaving(true);
+    fade.current = setTimeout(() => {
+      setView(next);
+      setLeaving(false);
+    }, FADE_OUT);
+  };
+
+  const auto = motion && wanted && !picked;
+  const running = auto && seen && !held && !leaving;
   useEffect(() => {
     if (!running) return;
-    const timer = setTimeout(() => {
-      setView("dev");
-      setAuto(false);
-    }, FLIP);
+    const timer = setTimeout(() => show(view === "shipped" ? "dev" : "shipped"), DWELL);
     return () => clearTimeout(timer);
-  }, [running]);
+    // show() reads only what these two already cover.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, view]);
+
+  const hold = {
+    onPointerEnter: (e) => e.pointerType === "mouse" && setHeld(true),
+    onPointerLeave: () => setHeld(false),
+    onFocus: (e) => e.target.matches(":focus-visible") && setHeld(true),
+    onBlur: () => setHeld(false),
+  };
 
   return (
     <Section id="projects" index={2} title="Selected work">
-      <div
-        ref={tabs}
-        className="lg-views"
-        onMouseEnter={() => setHeld(true)}
-        onMouseLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
-      >
-        {Object.entries(GROUPS).map(([key, g]) => (
+      <div ref={tabs} className="lg-views">
+        <div className="lg-view-tabs" {...hold}>
+          {Object.entries(GROUPS).map(([key, g]) => (
+            <button
+              key={key}
+              className={view === key ? "is-active" : undefined}
+              aria-pressed={view === key}
+              onClick={() => {
+                setPicked(true);
+                show(key);
+              }}
+            >
+              {g.label} <span>{g.items.length}</span>
+              {running && view === key && <i className="lg-timer" style={{ animationDuration: `${DWELL}ms` }} />}
+            </button>
+          ))}
+        </div>
+        {motion && (
           <button
-            key={key}
-            className={view === key ? "is-active" : undefined}
-            aria-pressed={view === key}
+            className="lg-auto"
+            role="switch"
+            aria-checked={auto}
             onClick={() => {
-              setView(key);
-              setAuto(false);
+              setPicked(false);
+              setWanted(!auto);
             }}
           >
-            {g.label} <span>{g.items.length}</span>
-            {running && view === key && <i className="lg-timer" style={{ animationDuration: `${FLIP}ms` }} />}
+            <i aria-hidden="true" />
+            Auto-switch {auto ? (held ? "paused" : "on") : "off"}
           </button>
-        ))}
+        )}
       </div>
-      <div key={view} className="lg-view">
+      <div key={view} className={`lg-view${leaving ? " is-leaving" : ""}`} {...hold}>
         <CaseList group={view} anchors={GROUPS[view].anchors} />
       </div>
     </Section>
@@ -554,6 +594,7 @@ export default function Ledger() {
   }, [palettes, motion]);
 
   return (
+    <MotionContext.Provider value={motion}>
     <div className="lg" data-theme={theme}>
       {motion && <WaveField palettes={palettes} additive={theme === "dark"} onGround={setGround} />}
       <Nav theme={theme} setTheme={setTheme} motion={motion} setMotion={setMotion} />
@@ -575,5 +616,6 @@ export default function Ledger() {
         </div>
       </footer>
     </div>
+    </MotionContext.Provider>
   );
 }

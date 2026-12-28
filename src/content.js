@@ -25,7 +25,7 @@ export const PROFILE = {
 
 export const HIGHLIGHTS = [
   { label: "Research", value: "CS education and adaptive learning systems" },
-  { label: "Studying", value: "B.S. Computer Science (Data Science), UNC Charlotte, Fall 2027" },
+  { label: "Studying", value: "B.S. Computer Science (Data Science), UNC Charlotte, Spring 2027" },
   { label: "Previously", value: "Six years in financial services, teller to financial advisor" },
   { label: "Seeking", value: "Summer 2027 SWE internships and research positions" },
 ];
@@ -111,7 +111,7 @@ export const PROJECTS = [
     github: "https://github.com/CadenceElaina/finch",
     live: "https://finch-jade.vercel.app/",
     video: "https://youtu.be/17KT8b5eZ8M",
-    images: ["/finch-home.png", "/finch-search.png", "/finch-quote.png", "/finch-news.png", "/finch-portfolio.png", "/finch-light.png"],
+    images: ["/finch-home.webp", "/finch-search.webp", "/finch-quote.webp", "/finch-news.webp", "/finch-portfolio.webp", "/finch-light.webp"],
   },
   {
     id: "aurora",
@@ -138,7 +138,7 @@ export const PROJECTS = [
     github: "https://github.com/CadenceElaina/aurora",
     live: "https://aurora-ascent.vercel.app/",
     video: "https://youtu.be/lsM-h6kZLMI",
-    images: ["/aurora1.png", "/aurora2.png"],
+    images: ["/aurora1.webp", "/aurora2.webp"],
   },
   {
     id: "tack",
@@ -167,7 +167,7 @@ export const PROJECTS = [
     github: null,
     live: null,
     video: null,
-    images: ["/tack1.png", "/tack2.png", "/tack3.png", "/tack4.png"],
+    images: ["/tack1.webp", "/tack2.webp", "/tack3.webp", "/tack4.webp"],
   },
   {
     id: "journal",
@@ -194,7 +194,7 @@ export const PROJECTS = [
     github: "https://github.com/CadenceElaina/journal",
     live: "https://journal-yje6.onrender.com/auth/login",
     video: "https://youtu.be/0oOCY7_ohQY",
-    images: ["/journal.png", "/journal1.png", "/journal2.png", "/journal3.png"],
+    images: ["/journal.webp", "/journal1.webp", "/journal2.webp", "/journal3.webp"],
   },
   {
     id: "vireofi",
@@ -223,14 +223,14 @@ export const PROJECTS = [
     live: null,
     video: null,
     images: [
-      "/vireo1.png",
-      "/vireofi4.png",
-      "/old-vireofi1.png",
-      "/old-vireofi2.png",
-      "/old-vireofi3.png",
-      "/old-vireo1.png",
-      "/old-vireo2.png",
-      "/old-vireo3.png",
+      "/vireo1.webp",
+      "/vireofi4.webp",
+      "/old-vireofi1.webp",
+      "/old-vireofi2.webp",
+      "/old-vireofi3.webp",
+      "/old-vireo1.webp",
+      "/old-vireo2.webp",
+      "/old-vireo3.webp",
     ],
   },
 ];
@@ -254,7 +254,7 @@ export const IN_DEVELOPMENT = [
       { layer: "Core", items: ["Python", "JavaScript", "SQLite"] },
       { layer: "Host", items: ["Linux"] },
     ],
-    images: ["/youos1.png", "/youos2.png"],
+    images: ["/youos1.webp", "/youos2.webp"],
   },
   {
     id: "litscope",
@@ -270,7 +270,7 @@ export const IN_DEVELOPMENT = [
       { layer: "Tool", items: ["Python", "Command line"] },
       { layer: "Views", items: ["HTML", "JavaScript"] },
     ],
-    images: ["/litscope1.png", "/litscope2.png"],
+    images: ["/litscope1.webp", "/litscope2.webp"],
   },
 ];
 
