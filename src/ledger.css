@@ -741,6 +741,77 @@
   padding-block: 0.4rem;
 }
 
+/* ---------- In development ---------- */
+.lg-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lg-views button {
+  position: relative;
+  padding: 0 0 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.lg-views button span {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  vertical-align: super;
+}
+
+.lg-views button.is-active {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--rule);
+}
+
+.lg-views button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* Fills along the active tab until the view changes. */
+.lg-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--green);
+  animation: lg-fill linear forwards;
+}
+
+.lg-views button.is-active:not(:has(.lg-timer)) {
+  box-shadow: inset 0 -2px 0 var(--green);
+}
+
+@keyframes lg-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.lg-view {
+  animation: lg-in 700ms ease;
+}
+
+@keyframes lg-in {
+  from { opacity: 0; }
+}
+
+.lg-sample {
+  margin-top: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
 /* ---------- Skills ---------- */
 .lg-skills {
   border-top: 2px solid var(--ink);

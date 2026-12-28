@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   NAV_LINKS,
   SECTION_IDS,
@@ -9,6 +9,8 @@ import {
   COURSES,
   RESEARCH,
   PROJECTS,
+  DEV_ANCHORS,
+  IN_DEVELOPMENT,
   SKILLS,
   CONTACT_BLURB,
 } from "./content";
@@ -309,13 +311,13 @@ function ProjectLinks({ project }) {
   );
 }
 
-function CaseStudy({ project, index }) {
+function CaseStudy({ project, index, prefix = "P" }) {
   return (
     <article className="lg-case" id={`project-${project.id}`}>
       <header className="lg-case-head">
         <div>
           <p className="lg-eyebrow">
-            <span className="lg-case-num">P.{pad(index)}</span> · {project.category}
+            <span className="lg-case-num">{prefix}.{pad(index)}</span> · {project.category}
           </p>
           <h3>{project.title}</h3>
           <p className="lg-case-summary">{project.summary}</p>
@@ -328,21 +330,24 @@ function CaseStudy({ project, index }) {
       <div className="lg-case-grid">
         <div className="lg-case-media">
           <Carousel images={project.images} title={project.title} thumbs className="lg-car" />
+          {!project.stats && <p className="lg-sample">Screens show sample data</p>}
           <div className="lg-case-stack">
             <p className="lg-eyebrow">Stack</p>
             <StackDiagram stack={project.stack} tested={project.tested} className="lg-stk" />
           </div>
         </div>
         <div className="lg-case-text">
-          <dl className="lg-figures">
-            {project.stats.map((s) => (
-              <div key={s.label}>
-                <dd>{s.value}</dd>
-                <dt>{s.label}</dt>
-              </div>
-            ))}
-          </dl>
-          <p className="lg-eyebrow">What I built</p>
+          {project.stats && (
+            <dl className="lg-figures">
+              {project.stats.map((s) => (
+                <div key={s.label}>
+                  <dd>{s.value}</dd>
+                  <dt>{s.label}</dt>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p className="lg-eyebrow">{project.stats ? "What I built" : "What I’m working on"}</p>
           <ul className="lg-bullets">
             {project.bullets.map((b) => (
               <li key={b}>{b}</li>
@@ -354,37 +359,101 @@ function CaseStudy({ project, index }) {
   );
 }
 
-function Projects() {
-  const active = useActiveSection(PROJECT_ANCHORS, 0.4) ?? PROJECT_ANCHORS[0];
+const GROUPS = {
+  shipped: { label: "Deployed", items: PROJECTS, anchors: PROJECT_ANCHORS, prefix: "P" },
+  dev: { label: "Developing", items: IN_DEVELOPMENT, anchors: DEV_ANCHORS, prefix: "D" },
+};
+
+// Sticky project index beside the case studies, one list per group shown.
+function CaseList({ group, anchors }) {
+  const { items, prefix } = GROUPS[group];
+  const active = useActiveSection(anchors, 0.4) ?? anchors[0];
+  return (
+    <div className="lg-projects">
+      <nav className="lg-proj-index" aria-label="Projects">
+        <p className="lg-eyebrow">Index</p>
+        <ol>
+          {items.map((p, i) => (
+            <li key={p.id}>
+              <a
+                href={`#${anchors[i]}`}
+                className={active === anchors[i] ? "is-active" : undefined}
+                aria-current={active === anchors[i] ? "location" : undefined}
+              >
+                <span className="lg-proj-num">
+                  {prefix}.{pad(i)}
+                </span>
+                <span className="lg-proj-title">{p.title}</span>
+                <span className="lg-proj-cat">{p.category.replace(" \u00b7 In development", "")}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className="lg-cases">
+        {items.map((p, i) => (
+          <CaseStudy key={p.id} project={p} index={i} prefix={prefix} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Deployed and developing work as two tabs. Opens on deployed and moves over once,
+// after FLIP ms with the tabs fully on screen. Scrolling down to read stops the
+// clock; picking a tab ends it for good.
+const FLIP = 8000;
+
+function Projects({ motion }) {
+  const [view, setView] = useState("shipped");
+  const [auto, setAuto] = useState(true);
+  const [seen, setSeen] = useState(false);
+  const [held, setHeld] = useState(false);
+  const tabs = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([e]) => setSeen(e.intersectionRatio >= 0.99), { threshold: [0, 0.99] });
+    observer.observe(tabs.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const running = motion && auto && seen && !held;
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => {
+      setView("dev");
+      setAuto(false);
+    }, FLIP);
+    return () => clearTimeout(timer);
+  }, [running]);
+
   return (
     <Section id="projects" index={2} title="Selected work">
-      <div className="lg-projects">
-        <nav className="lg-proj-index" aria-label="Projects">
-          <p className="lg-eyebrow">Index</p>
-          <ol>
-            {PROJECTS.map((p, i) => {
-              const anchor = PROJECT_ANCHORS[i];
-              return (
-                <li key={p.id}>
-                  <a
-                    href={`#${anchor}`}
-                    className={active === anchor ? "is-active" : undefined}
-                    aria-current={active === anchor ? "location" : undefined}
-                  >
-                    <span className="lg-proj-num">P.{pad(i)}</span>
-                    <span className="lg-proj-title">{p.title}</span>
-                    <span className="lg-proj-cat">{p.category}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-        <div className="lg-cases">
-          {PROJECTS.map((p, i) => (
-            <CaseStudy key={p.id} project={p} index={i} />
-          ))}
-        </div>
+      <div
+        ref={tabs}
+        className="lg-views"
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
+        {Object.entries(GROUPS).map(([key, g]) => (
+          <button
+            key={key}
+            className={view === key ? "is-active" : undefined}
+            aria-pressed={view === key}
+            onClick={() => {
+              setView(key);
+              setAuto(false);
+            }}
+          >
+            {g.label} <span>{g.items.length}</span>
+            {running && view === key && <i className="lg-timer" style={{ animationDuration: `${FLIP}ms` }} />}
+          </button>
+        ))}
+      </div>
+      <div key={view} className="lg-view">
+        <CaseList group={view} anchors={GROUPS[view].anchors} />
       </div>
     </Section>
   );
@@ -492,7 +561,7 @@ export default function Ledger() {
         <Hero />
         <About motion={motion} />
         <Research />
-        <Projects />
+        <Projects motion={motion} />
         <Skills />
         <Contact />
       </main>

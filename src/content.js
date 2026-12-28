@@ -235,7 +235,47 @@ export const PROJECTS = [
   },
 ];
 
+// Work that is still being built. No demo or source links, and the copy stays at
+// the level of what each one is for, never how it works. Screenshots use sample data.
+export const IN_DEVELOPMENT = [
+  {
+    id: "youos",
+    title: "youOS",
+    category: "Personal AI · In development",
+    summary: "A personal system that learns how I work, across my computers.",
+    bullets: [
+      "One dashboard for the day: what needs my attention, what is coming up, and what I was in the middle of",
+      "Runs on my own machines and uses local models where they do the job well",
+      "The goal is help that gets more useful the longer I use it, while I stay in charge of what changes",
+      "I design it and direct the build, with AI coding agents writing much of the code",
+    ],
+    stack: [
+      { layer: "Interface", items: ["Web dashboard", "GNOME desktop"] },
+      { layer: "Core", items: ["Python", "JavaScript", "SQLite"] },
+      { layer: "Host", items: ["Linux"] },
+    ],
+    images: ["/youos1.png", "/youos2.png"],
+  },
+  {
+    id: "litscope",
+    title: "litscope",
+    category: "Research tooling · In development",
+    summary: "A tool for working through a large body of literature and seeing where the evidence is thin.",
+    bullets: [
+      "Gathers papers from open scholarly sources and organizes them around the questions a project depends on",
+      "Shows the shape of what has been collected: which areas are well covered and which still have gaps",
+      "Built to support my own reading and judgement, not to replace it",
+    ],
+    stack: [
+      { layer: "Tool", items: ["Python", "Command line"] },
+      { layer: "Views", items: ["HTML", "JavaScript"] },
+    ],
+    images: ["/litscope1.png", "/litscope2.png"],
+  },
+];
+
 export const PROJECT_ANCHORS = PROJECTS.map((p) => `project-${p.id}`);
+export const DEV_ANCHORS = IN_DEVELOPMENT.map((p) => `project-${p.id}`);
 
 export const SKILLS = [
   { category: "Languages", items: ["JavaScript (ES6+)", "TypeScript", "Java", "Python", "SQL"] },
